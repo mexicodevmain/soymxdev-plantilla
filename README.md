@@ -2,6 +2,8 @@
 
 Plantilla para publicar tu portafolio en `https://<tu-subdominio>.soymxdev.com`, el hosting de la comunidad MexicoDev para el **Portfolio Challenge**.
 
+Antes de empezar lee las reglas en https://soymxdev.com/reglas. La guía paso a paso está en https://soymxdev.com/guia.
+
 Trae dos cosas:
 
 - Un portafolio completo en HTML y CSS (sin build, sin dependencias) de **Chuy Ramírez**, un desarrollador que no existe. Está en la carpeta `site/`.

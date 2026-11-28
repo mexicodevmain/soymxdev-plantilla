@@ -1,0 +1,10 @@
+# Sitio de Hugo sin tema: las plantillas están en layouts/.
+baseURL = "/"
+defaultContentLanguage = "es"
+locale = "es-MX"
+title = "Chuy Ramírez · Desarrollador Full Stack (y de lo que haga falta)"
+# Solo la página de inicio; quita tipos de la lista cuando agregues secciones o páginas.
+disableKinds = ["taxonomy", "term", "section", "page", "rss", "sitemap", "robotsTXT"]
+
+[params]
+  description = "Portafolio de ejemplo de Chuy Ramírez, desarrollador ficticio. Ejemplo de soymxdev."

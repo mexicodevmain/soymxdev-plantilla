@@ -60,6 +60,7 @@ site/
 .github/workflows/
   deploy.yml               publica site/ (sin build)
   deploy-node.yml.example  versión con npm ci y npm run build
+ejemplos/                  el mismo portafolio con otras tecnologías (ver abajo)
 ```
 
 Para verlo en tu computadora basta con abrir `site/index.html` en el navegador, o servir la carpeta con `python3 -m http.server -d site`.
@@ -74,6 +75,20 @@ soymxdev solo sirve archivos estáticos: tu proyecto tiene que generar HTML, CSS
 4. Asegúrate de tener un script `build` en `package.json` y de subir `package-lock.json` (el workflow usa `npm ci`).
 
 El secreto `SOYMXDEV_DEPLOY_TOKEN` es el mismo.
+
+Si usas Vite + React, Next.js, Astro, SvelteKit o Hugo, es más fácil partir de uno de los [ejemplos](#ejemplos-con-otras-tecnologías).
+
+## Ejemplos con otras tecnologías
+
+En la carpeta `ejemplos/` hay una versión mínima del portafolio de Chuy para cada uno de estos frameworks. Cada ejemplo trae su propio `deploy.yml` ya configurado (con la carpeta de salida correcta) y un README con los pasos: copia el contenido de la carpeta a la raíz de tu repo, mueve su `deploy.yml` a `.github/workflows/deploy.yml` reemplazando el de la plantilla, y borra `site/` y `ejemplos/`.
+
+- [Vite + React](ejemplos/vite-react/): React con Vite; publica `dist/`.
+- [Next.js](ejemplos/nextjs/): App Router con `output: 'export'`; publica `out/`.
+- [Astro](ejemplos/astro/): sitio estático de Astro; publica `dist/`.
+- [SvelteKit](ejemplos/sveltekit/): `adapter-static` con todo pre-renderizado; publica `build/`.
+- [Hugo](ejemplos/hugo/): sin Node ni tema, con las plantillas en `layouts/`; publica `public/`.
+
+Los `deploy.yml` de los ejemplos no corren mientras estén dentro de `ejemplos/`: GitHub solo ejecuta los workflows de `.github/workflows/`. Si usas otro framework de Node, sigue usando `deploy-node.yml.example` como se explica arriba.
 
 ## Reglas
 

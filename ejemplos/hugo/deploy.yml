@@ -1,0 +1,118 @@
+# Publica el ejemplo de Hugo en <tu-subdominio>.soymxdev.com
+#
+# Este archivo vive en ejemplos/hugo/ para que NO corra en la plantilla.
+# Para usarlo:
+#   1. Copia el contenido de ejemplos/hugo/ a la raíz de tu repo.
+#   2. Mueve este archivo a .github/workflows/deploy.yml (reemplaza el que trae la plantilla).
+#      Debe quedar un solo workflow que publique; borra deploy-node.yml si lo creaste.
+#
+# Cada push a main:
+#   1. descarga Hugo extended (versión fija) y construye con `hugo --gc --minify`,
+#   2. copia public/ a la rama `deploy` (solo esos archivos, historial nuevo cada vez),
+#   3. avisa al portal de soymxdev, que le pide al servidor publicar esa rama.
+#
+# Necesita el secreto SOYMXDEV_DEPLOY_TOKEN (lo da el portal en https://soymxdev.com/mi-sitio).
+# Recuerda: soymxdev solo sirve archivos estáticos. No hay servidor en producción.
+
+name: Publicar en soymxdev (Hugo)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: soymxdev-deploy
+  cancel-in-progress: false
+
+env:
+  OUTPUT_DIR: public
+  HUGO_VERSION: "0.170.1"
+  # sha256 de hugo_extended_<versión>_linux-amd64.tar.gz; si cambias HUGO_VERSION, cópialo de
+  # hugo_<versión>_checksums.txt en https://github.com/gohugoio/hugo/releases
+  HUGO_SHA256: 841a5462853aefc9942e4de1e8a5d75584b6a5181941e6ad3f1d745190e03cd8
+  DEPLOY_BRANCH: deploy
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Revisar el secreto SOYMXDEV_DEPLOY_TOKEN
+        env:
+          SOYMXDEV_DEPLOY_TOKEN: ${{ secrets.SOYMXDEV_DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$SOYMXDEV_DEPLOY_TOKEN" ]; then
+            echo "::error title=Falta el secreto SOYMXDEV_DEPLOY_TOKEN::Este repo no tiene el secreto SOYMXDEV_DEPLOY_TOKEN."
+            echo ""
+            echo "Para agregarlo:"
+            echo "  1. Entra a https://soymxdev.com/mi-sitio y copia tu token de publicación"
+            echo "     (si ya no lo tienes, genera uno nuevo ahí mismo)."
+            echo "  2. En este repo ve a Settings > Secrets and variables > Actions."
+            echo "  3. Pulsa 'New repository secret'."
+            echo "     Name: SOYMXDEV_DEPLOY_TOKEN"
+            echo "     Secret: el token que copiaste"
+            echo "  4. Guarda y vuelve a ejecutar este workflow (Actions > Re-run jobs) o haz un push."
+            exit 1
+          fi
+
+      - name: Descargar el repo
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Instalar Hugo ${{ env.HUGO_VERSION }} (extended)
+        run: |
+          set -euo pipefail
+          archivo="hugo_extended_${HUGO_VERSION}_linux-amd64.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$archivo" "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/${archivo}"
+          echo "${HUGO_SHA256}  $RUNNER_TEMP/$archivo" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/hugo"
+          tar -xzf "$RUNNER_TEMP/$archivo" -C "$RUNNER_TEMP/hugo"
+          echo "$RUNNER_TEMP/hugo" >> "$GITHUB_PATH"
+
+      - name: Construir el sitio
+        run: |
+          hugo version
+          hugo --gc --minify
+
+      - name: Publicar ${{ env.OUTPUT_DIR }}/ en la rama ${{ env.DEPLOY_BRANCH }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ ! -f "$OUTPUT_DIR/index.html" ]; then
+            echo "::error::No encontré $OUTPUT_DIR/index.html después del build. Revisa que OUTPUT_DIR (arriba en este archivo) sea la carpeta que genera tu build."
+            exit 1
+          fi
+          publish_dir="$(mktemp -d)"
+          cp -a "$OUTPUT_DIR"/. "$publish_dir"/
+          cd "$publish_dir"
+          git init -q
+          git checkout -q -b "$DEPLOY_BRANCH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Publicar ${GITHUB_SHA}"
+          git push -q --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$DEPLOY_BRANCH"
+          echo "Rama $DEPLOY_BRANCH actualizada con $(git ls-files | wc -l) archivos."
+
+      - name: Avisar al portal de soymxdev
+        env:
+          SOYMXDEV_DEPLOY_TOKEN: ${{ secrets.SOYMXDEV_DEPLOY_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "Respuesta del portal:"
+          if ! curl --fail-with-body -sS -X POST "https://soymxdev.com/api/deploy" \
+            -H "Authorization: Bearer ${SOYMXDEV_DEPLOY_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "{\"commit_sha\":\"${GITHUB_SHA}\"}"; then
+            echo ""
+            echo "::error::El portal no aceptó la publicación. Lee su mensaje arriba; si el token no es válido, genera uno nuevo en https://soymxdev.com/mi-sitio y actualiza el secreto."
+            exit 1
+          fi
+          echo ""
+          echo "Sigue el estado de la publicación en https://soymxdev.com/mi-sitio"

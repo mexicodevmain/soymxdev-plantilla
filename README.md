@@ -45,6 +45,8 @@ Cualquier push a `main` publica tu sitio. Por ejemplo, edita `site/index.html`, 
 
 Es normal que la primera ejecución del workflow falle si corrió antes de que guardaras el secreto. Después de guardarlo, entra a **Actions**, abre la ejecución fallida y pulsa **Re-run jobs**, o simplemente haz otro push.
 
+Si después de publicar sigues viendo tus estilos, tu JavaScript o tus imágenes anteriores, es caché: por ahora Cloudflare y el navegador pueden guardar los archivos `.css`, `.js` e imágenes hasta unas 6 horas (ya estamos trabajando en eso). El HTML siempre llega nuevo. Recargar no siempre basta, porque la copia vieja también puede estar en Cloudflare. Lo que sí funciona es cambiar la URL del archivo cada vez que lo modificas, por ejemplo `<link rel="stylesheet" href="styles.css?v=2">`. Vite, Astro, Next.js y SvelteKit ya agregan un hash a los nombres de sus archivos, así que a ellos no les pasa.
+
 ## ¿Dónde veo los errores?
 
 - **Errores del build o del workflow** (falta el secreto, falla `npm run build`, el portal rechazó la publicación): en la pestaña **Actions** de tu repo. Abre la ejecución y lee el paso marcado en rojo; el mensaje del portal aparece en el paso "Avisar al portal de soymxdev".

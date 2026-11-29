@@ -45,7 +45,7 @@ Cualquier push a `main` publica tu sitio. Por ejemplo, edita `site/index.html`, 
 
 Es normal que la primera ejecución del workflow falle si corrió antes de que guardaras el secreto. Después de guardarlo, entra a **Actions**, abre la ejecución fallida y pulsa **Re-run jobs**, o simplemente haz otro push.
 
-Cada publicación limpia la caché de tu subdominio en Cloudflare, así que tus cambios (HTML, CSS, JavaScript e imágenes) se ven en cuanto la publicación aparece como terminada en https://soymxdev.com/mi-sitio. Si todavía ves algo anterior, recarga la página.
+Después del workflow, la publicación aparece en https://soymxdev.com/mi-sitio: primero "En cola" o "Publicando" y después **Publicado**. En cuanto dice Publicado, todos tus cambios (HTML, CSS, JavaScript e imágenes) ya se ven: el portal limpia la caché de tu subdominio en cada publicación, así que no necesitas trucos como `styles.css?v=2`. Si todavía ves la versión anterior, recarga la página.
 
 ## ¿Dónde veo los errores?
 

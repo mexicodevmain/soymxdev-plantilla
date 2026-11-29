@@ -45,7 +45,7 @@ Cualquier push a `main` publica tu sitio. Por ejemplo, edita `site/index.html`, 
 
 Es normal que la primera ejecución del workflow falle si corrió antes de que guardaras el secreto. Después de guardarlo, entra a **Actions**, abre la ejecución fallida y pulsa **Re-run jobs**, o simplemente haz otro push.
 
-Si después de publicar sigues viendo tus estilos, tu JavaScript o tus imágenes anteriores, es caché: por ahora Cloudflare y el navegador pueden guardar los archivos `.css`, `.js` e imágenes hasta unas 6 horas (ya estamos trabajando en eso). El HTML siempre llega nuevo. Recargar no siempre basta, porque la copia vieja también puede estar en Cloudflare. Lo que sí funciona es cambiar la URL del archivo cada vez que lo modificas, por ejemplo `<link rel="stylesheet" href="styles.css?v=2">`. Vite, Astro, Next.js y SvelteKit ya agregan un hash a los nombres de sus archivos, así que a ellos no les pasa.
+Cada publicación limpia la caché de tu subdominio en Cloudflare, así que tus cambios (HTML, CSS, JavaScript e imágenes) se ven en cuanto la publicación aparece como terminada en https://soymxdev.com/mi-sitio. Si todavía ves algo anterior, recarga la página.
 
 ## ¿Dónde veo los errores?
 

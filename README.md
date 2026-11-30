@@ -67,6 +67,17 @@ ejemplos/                  el mismo portafolio con otras tecnologías (ver abajo
 
 Para verlo en tu computadora basta con abrir `site/index.html` en el navegador, o servir la carpeta con `python3 -m http.server -d site`.
 
+## SEO básico
+
+En el `<head>` de `site/index.html` hay un bloque comentado para que tu portafolio se vea bien en buscadores y al compartirlo en redes. Descoméntalo y cambia:
+
+1. `TU-SLUG` por tu subdominio (el de `TU-SLUG.soymxdev.com`) en `canonical` y `og:url`.
+2. `og:title` y `og:description` por tu nombre y una o dos frases sobre lo que haces. Lo mismo para el `<title>` y la `description` de arriba.
+3. `og:image` por una imagen tuya de 1200 × 630 px dentro del repo (por ejemplo `og.png`); la URL debe ser absoluta.
+4. El bloque JSON-LD (`Person`) por tus datos reales: nombre, especialidad y tus perfiles en `sameAs`.
+
+Si tu framework genera el `<head>`, pon ahí las mismas etiquetas. Cada página debe tener su propio `<title>` y un solo `<h1>`.
+
 ## ¿Usas Vite, Astro, Next u otro framework?
 
 soymxdev solo sirve archivos estáticos: tu proyecto tiene que generar HTML, CSS y JS en una carpeta. Para eso está `deploy-node.yml.example`:
